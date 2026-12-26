@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Halil Esen | Uygulama ve grafik tasarımı</title>
+  <meta name="description" content="Halil Esen dijital ürünler, marka kimlikleri ve grafik tasarımlar hazırlıyor.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #101426;
+      --blue: #3d5afe;
+      --coral: #ff6b4a;
+      --white: #f5f4f0;
+      box-sizing: border-box;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 72px); }
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background: var(--navy);
+      color: var(--white);
+      font: 17px/1.6 Manrope, sans-serif;
+      transition: background .6s, color .6s;
+    }
+    body[data-theme="light"] { background: var(--white); color: var(--navy); }
+    body[data-theme="blue"] { background: #2f46d8; color: #fff; }
+    h1, h2, h3, .big {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+    .wrap { width: min(1180px, calc(100% - 44px)); margin-inline: auto; }
+
+    header {
+      position: fixed;
+      z-index: 30;
+      inset: 0 0 auto;
+      height: calc(env(safe-area-inset-top, 0px) + 68px);
+      padding: env(safe-area-inset-top, 0px) 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--navy);
+      color: var(--white);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 700 18px "Space Grotesk", sans-serif;
+      letter-spacing: -.03em;
+    }
+    .mark {
+      width: 44px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      color: var(--navy);
+      border-radius: 8px;
+      font-size: 26px;
+    }
+    .mark span { color: var(--coral); }
+    #menu-button {
+      border: 0;
+      border-radius: 40px;
+      padding: 11px 20px;
+      background: var(--coral);
+      color: var(--navy);
+      font: 700 16px Manrope, sans-serif;
+      cursor: pointer;
+    }
+    nav {
+      position: fixed;
+      z-index: 25;
+      inset: 0;
+      visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding: 32px;
+      background: var(--blue);
+      color: #fff;
+      clip-path: circle(0 at 100% 0);
+      transition: clip-path .7s cubic-bezier(.7,0,.2,1), visibility .7s;
+    }
+    nav.open { visibility: visible; clip-path: circle(150% at 100% 0); }
+    nav a {
+      font: 700 clamp(40px, 9vw, 88px)/1.1 "Space Grotesk", sans-serif;
+      transition: transform .3s;
+    }
+    nav a:hover { transform: translateX(20px); }
+    #progress {
+      position: fixed;
+      z-index: 40;
+      inset: 0 0 auto;
+      height: 4px;
+      background: var(--coral);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero .wrap { position: relative; width: min(1180px, calc(100% - 44px)); pointer-events: none; }
+    .hero a { pointer-events: auto; }
+    h1 { font-size: clamp(54px, 12.5vw, 170px); }
+    .line { display: block; overflow: hidden; padding: .04em 0; }
+    .line i {
+      display: inline-block;
+      font-style: normal;
+      animation: rise .9s var(--delay) cubic-bezier(.2,.8,.2,1) both;
+    }
+    @keyframes rise { from { transform: translateY(110%) rotate(8deg); } }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .hero p { max-width: 620px; font-size: 19px; }
+    .button {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 16px 30px;
+      border-radius: 40px;
+      background: var(--coral);
+      color: var(--navy);
+      font-weight: 700;
+      transition: transform .25s;
+    }
+    .button:hover { transform: scale(1.07); }
+
+    .marquee-band {
+      padding: 40px 0;
+      transform: rotate(-3deg) scale(1.03);
+      background: var(--coral);
+      color: var(--navy);
+    }
+    .marquee {
+      overflow: hidden;
+      font: 700 clamp(36px, 8vw, 96px)/1.25 "Space Grotesk", sans-serif;
+      white-space: nowrap;
+    }
+    .marquee span { display: inline-block; will-change: transform; }
+
+    section { padding: 110px 0; }
+    h2 { margin-bottom: 40px; font-size: clamp(40px, 7vw, 88px); }
+    .reveal {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+      transition: opacity .6s, clip-path 1s cubic-bezier(.7,0,.2,1);
+    }
+    .reveal.visible { opacity: 1; clip-path: inset(0); }
+    .card {
+      position: sticky;
+      top: var(--sticky-top);
+      min-height: min(520px, 72svh);
+      margin-bottom: 12vh;
+      padding: clamp(24px, 5vw, 56px);
+      border-radius: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 24px;
+      overflow: hidden;
+    }
+    .card h3 { font-size: clamp(30px, 5vw, 56px); }
+    .art { height: 320px; display: grid; place-items: center; }
+    .phone {
+      width: 160px;
+      height: 310px;
+      padding: 24px 12px;
+      border: 8px solid var(--navy);
+      border-radius: 32px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: float 5s ease-in-out infinite;
+      color: var(--navy);
+    }
+    .phone b { height: 56px; border-radius: 12px; background: var(--blue); }
+    .phone b + b { background: var(--coral); }
+    .phone b + b + b { background: #dfe2ee; }
+    .orb {
+      width: 260px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--coral) 0 33%, var(--white) 0 66%, var(--navy) 0);
+      animation: spin 12s linear infinite;
+    }
+    .orb em {
+      padding: 14px 20px;
+      border-radius: 40px;
+      background: var(--navy);
+      color: #fff;
+      font: 700 34px "Space Grotesk", sans-serif;
+      font-style: normal;
+      animation: spin 12s linear infinite reverse;
+    }
+    .poster {
+      width: 230px;
+      height: 290px;
+      display: grid;
+      place-items: center;
+      background: var(--navy);
+      color: var(--white);
+      box-shadow: 18px 18px 0 var(--coral);
+      font: 700 120px "Space Grotesk", sans-serif;
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float { 50% { transform: translateY(-16px) rotate(3deg); } }
+    @keyframes spin { to { transform: rotate(1turn); } }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .mini {
+      min-height: 280px;
+      padding: 28px;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mini em { font: 700 52px "Space Grotesk", sans-serif; font-style: normal; }
+    .mini p { margin: 0; }
+
+    ol { position: relative; list-style: none; margin: 0; padding-left: 36px; }
+    ol::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: #8886;
+    }
+    #progress-line {
+      position: absolute;
+      z-index: 2;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--coral);
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    li {
+      padding: 28px 0;
+      font: 500 clamp(24px, 4vw, 40px)/1.2 "Space Grotesk", sans-serif;
+    }
+
+    footer {
+      padding: 100px 0 48px;
+      border-radius: 40px 40px 0 0;
+      background: var(--coral);
+      color: var(--navy);
+    }
+    footer .big { margin-bottom: 32px; font-size: clamp(48px, 10vw, 140px); }
+
+    #intro {
+      position: fixed;
+      z-index: 60;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: var(--blue);
+      pointer-events: none;
+      animation: intro-out .7s 1s cubic-bezier(.7,0,.2,1) forwards;
+    }
+    #intro b { color: #fff; font: 700 90px "Space Grotesk", sans-serif; animation: spin .9s cubic-bezier(.7,0,.2,1); }
+    @keyframes intro-out { to { transform: translateY(-100%); visibility: hidden; } }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      .mini { min-height: 210px; }
+      .card { grid-template-columns: 1fr; min-height: 0; position: relative; top: auto; }
+      .art { height: 250px; }
+      .art > * { scale: .75; }
+      section { padding: 72px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      #intro { display: none; }
+      .reveal { opacity: 1; clip-path: none; }
+      .card { position: relative; }
+    }
+  </style>
+</head>
+<body>
+  <div id="intro" aria-hidden="true"><b>HE<span style="color:#ff6b4a">.</span></b></div>
+  <div id="progress"></div>
+  <header>
+    <a class="logo" href="#baslangic" aria-label="Halil Esen anasayfa">
+      <span class="mark" aria-hidden="true">H<span>+</span></span>
+      <span>Halil Esen</span>
+    </a>
+    <button id="menu-button" type="button" aria-expanded="false">Menü</button>
+  </header>
+  <nav aria-label="Ana menü">
+    <a href="#baslangic">Başlangıç</a>
+    <a href="#isler">İşler</a>
+    <a href="#surec">Süreç</a>
+    <a href="#iletisim">İletişim</a>
+  </nav>
+
+  <main id="baslangic">
+    <div class="hero" data-theme-section="dark">
+      <canvas aria-hidden="true"></canvas>
+      <div class="wrap">
+        <h1>
+          <span class="sr">Fikrini ekrana taşıyorum</span>
+          <span class="line" aria-hidden="true">
+            <i style="--delay:1.20s">F</i><i style="--delay:1.25s">i</i><i style="--delay:1.30s">k</i><i style="--delay:1.35s">r</i><i style="--delay:1.40s">i</i><i style="--delay:1.45s">n</i><i style="--delay:1.50s">i</i>
+          </span>
+          <span class="line" aria-hidden="true">
+            <i style="--delay:1.35s">e</i><i style="--delay:1.40s">k</i><i style="--delay:1.45s">r</i><i style="--delay:1.50s">a</i><i style="--delay:1.55s">n</i><i style="--delay:1.60s">a</i>
+          </span>
+          <span class="line" aria-hidden="true">
+            <i style="--delay:1.50s">t</i><i style="--delay:1.55s">a</i><i style="--delay:1.60s">ş</i><i style="--delay:1.65s">ı</i><i style="--delay:1.70s">y</i><i style="--delay:1.75s">o</i><i style="--delay:1.80s">r</i><i style="--delay:1.85s">u</i><i style="--delay:1.90s">m</i>
+          </span>
+        </h1>
+        <p>Ben Halil Esen. Uygulama arayüzleri, marka kimlikleri ve grafik tasarımlar hazırlıyorum.</p>
+        <a class="button" href="#isler">İşleri gör</a>
+      </div>
+    </div>
+
+    <div class="marquee-band">
+      <div class="marquee" data-speed="-0.5"><span>Uygulama ✦ Marka ✦ Grafik ✦ Arayüz ✦ Uygulama ✦ Marka ✦ Grafik ✦ Arayüz ✦ Uygulama ✦ Marka ✦ Grafik ✦ Arayüz ✦ </span></div>
+      <div class="marquee" data-speed="0.5"><span>Tasarla ✦ Dene ✦ Geliştir ✦ Yayınla ✦ Tasarla ✦ Dene ✦ Geliştir ✦ Yayınla ✦ Tasarla ✦ Dene ✦ Geliştir ✦ Yayınla ✦ </span></div>
+    </div>
+
+    <section id="isler" data-theme-section="light">
+      <div class="wrap">
+        <h2 class="reveal">Neler yapıyorum</h2>
+        <article class="card" style="--sticky-top:90px;background:#3d5afe;color:#fff">
+          <div>
+            <h3>Uygulama tasarımı</h3>
+            <p>Kullanıcı akışı, arayüz ve tıklanabilir prototip.<br><strong>Rota · konsept proje</strong><br>Hafta sonu gezilerini planlayan mobil uygulama.</p>
+          </div>
+          <div class="art" aria-hidden="true">
+            <div class="phone"><strong>Rota</strong><b></b><b></b><b></b></div>
+          </div>
+        </article>
+        <article class="card" style="--sticky-top:108px;background:#ff6b4a;color:#101426">
+          <div>
+            <h3>Marka kimliği</h3>
+            <p>Logo, renk, yazı tipi ve kurumsal evrak.<br><strong>Demlik · konsept proje</strong><br>Mahalle kahvecisi için logo, ambalaj ve menü kimliği.</p>
+          </div>
+          <div class="art" aria-hidden="true"><div class="orb"><em>demlik</em></div></div>
+        </article>
+        <article class="card" style="--sticky-top:126px;background:#fff;color:#101426;box-shadow:0 -8px 30px #0002">
+          <div>
+            <h3>Grafik tasarım</h3>
+            <p>Sosyal medya, afiş, broşür ve baskı dosyaları.<br><strong>Sahne 27 · konsept proje</strong><br>Bir müzik festivali için afiş ve sosyal medya serisi.</p>
+          </div>
+          <div class="art" aria-hidden="true"><div class="poster">S27</div></div>
+        </article>
+
+        <div class="grid">
+          <div class="mini reveal" style="background:#2f46d8;color:#fff"><em>Nabız</em><p>Günlük hareket takibi uygulaması<br>Konsept proje</p></div>
+          <div class="mini reveal" style="background:#1f6b4f;color:#fff"><em>Toprak</em><p>Doğal ürünler için ambalaj serisi<br>Konsept proje</p></div>
+          <div class="mini reveal" style="background:#ffc857;color:#101426"><em>Kıyı</em><p>Butik otel için web sitesi tasarımı<br>Konsept proje</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="surec" data-theme-section="blue">
+      <div class="wrap">
+        <h2 class="reveal">Fikirden teslime</h2>
+        <ol>
+          <i id="progress-line"></i>
+          <li class="reveal">Tanışır, hedefi netleştiririz.</li>
+          <li class="reveal">Tasarım yönünü belirleriz.</li>
+          <li class="reveal">Geri bildirimle geliştiririz.</li>
+          <li class="reveal">Kullanıma hazır dosyaları teslim ederim.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer id="iletisim">
+    <div class="wrap">
+      <h2 class="big reveal">Birlikte üretelim.</h2>
+      <p>E-posta: <strong>[E-POSTA ADRESİNİZ]</strong><br>Telefon: <strong>[TELEFON NUMARANIZ]</strong></p>
+      <p>© 2026 Halil Esen</p>
+    </div>
+  </footer>
+
+  <script>
+    const nav = document.querySelector("nav");
+    const menuButton = document.querySelector("#menu-button");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function setMenu(open) {
+      nav.classList.toggle("open", open);
+      menuButton.textContent = open ? "Kapat" : "Menü";
+      menuButton.setAttribute("aria-expanded", String(open));
+    }
+    menuButton.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+    nav.addEventListener("click", event => {
+      if (event.target.matches("a")) setMenu(false);
+    });
+    addEventListener("keydown", event => {
+      if (event.key === "Escape") setMenu(false);
+    });
+
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    });
+    document.querySelectorAll(".reveal").forEach(element => revealObserver.observe(element));
+
+    function onScroll() {
+      const y = scrollY;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      document.querySelector("#progress").style.transform = `scaleX(${max ? y / max : 0})`;
+
+      let theme = "dark";
+      document.querySelectorAll("[data-theme-section]").forEach(section => {
+        if (section.getBoundingClientRect().top < innerHeight * .5) theme = section.dataset.themeSection;
+      });
+      document.body.dataset.theme = theme;
+
+      if (!reducedMotion) {
+        document.querySelectorAll(".marquee").forEach(marquee => {
+          const speed = Number(marquee.dataset.speed);
+          marquee.firstElementChild.style.transform = `translateX(${(speed < 0 ? 0 : -900) + y * speed}px)`;
+        });
+      }
+
+      const list = document.querySelector("ol").getBoundingClientRect();
+      document.querySelector("#progress-line").style.transform =
+        `scaleY(${Math.min(1, Math.max(0, (innerHeight * .7 - list.top) / list.height))})`;
+    }
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    onScroll();
+
+    const canvas = document.querySelector("canvas");
+    const context = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let pointerX = -999;
+    let pointerY = -999;
+    let touching = false;
+
+    function sizeCanvas() {
+      width = canvas.width = canvas.clientWidth;
+      height = canvas.height = canvas.clientHeight;
+    }
+    sizeCanvas();
+    addEventListener("resize", sizeCanvas);
+    canvas.parentNode.addEventListener("pointermove", event => {
+      const rect = canvas.getBoundingClientRect();
+      pointerX = event.clientX - rect.left;
+      pointerY = event.clientY - rect.top;
+    });
+    canvas.parentNode.addEventListener("pointerdown", () => { touching = true; });
+    addEventListener("pointerup", () => { touching = false; });
+    addEventListener("pointercancel", () => { touching = false; });
+
+    function draw(time) {
+      context.clearRect(0, 0, width, height);
+      let anchorX;
+      let anchorY;
+      if (pointerX < -900 || (matchMedia("(hover:none)").matches && !touching)) {
+        anchorX = width * (.6 + .3 * Math.sin(time / 1700));
+        anchorY = height * (.45 + .3 * Math.cos(time / 2300));
+      } else {
+        anchorX = pointerX;
+        anchorY = pointerY;
+      }
+      for (let x = 20; x < width; x += 36) {
+        for (let y = 20; y < height; y += 36) {
+          const strength = Math.max(0, 1 - Math.hypot(x - anchorX, y - anchorY) / 230);
+          context.fillStyle = strength > .45 ? "#ff6b4a" : "#3d5afe";
+          context.globalAlpha = .25 + strength * .6;
+          context.beginPath();
+          context.arc(x, y, 1.5 + strength * 7, 0, 7);
+          context.fill();
+        }
+      }
+      if (!reducedMotion) requestAnimationFrame(draw);
+    }
+    draw(0);
+  </script>
+</body>
+</html>
